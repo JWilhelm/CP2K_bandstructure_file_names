@@ -1,0 +1,5 @@
+# Floquet Density of States: D(ω,k) = -1/π*Im[Tr_KS(G^R(ω,k))]
+#  Spin 1  Point 1:         0.33333333     0.66666667     0.00000000
+#Energy-VBM (eV)  A(ω,k) = DOS (1/eV)   f*A = occupied DOS (1/eV)
+      0.000       0.4358       0.2179    
+     0.1200        29.74       0.2840    
