@@ -221,18 +221,21 @@ index 3043f5d..b7f8754 100644
        ! quantities only needed for small cells and k-point sampling in DFT (tensor_kp)
        INTEGER                                      :: nkp_scf_desymm = -1, &
 diff --git a/src/bandstructure/post_scf_bandstructure_utils.F b/src/bandstructure/post_scf_bandstructure_utils.F
-index f2ed4aa..693c608 100644
+index f2ed4aa..5652a6e 100644
 --- a/src/bandstructure/post_scf_bandstructure_utils.F
 +++ b/src/bandstructure/post_scf_bandstructure_utils.F
-@@ -58,6 +58,7 @@ MODULE post_scf_bandstructure_utils
+@@ -57,7 +57,9 @@ MODULE post_scf_bandstructure_utils
+                                               cp_fm_set_all,&
                                                cp_fm_to_fm,&
                                                cp_fm_type
-    USE cp_log_handling,                 ONLY: cp_logger_get_default_io_unit,&
-+                                              cp_logger_get_project_name,&
+-   USE cp_log_handling,                 ONLY: cp_logger_get_default_io_unit,&
++   USE cp_log_handling,                 ONLY: cp_get_default_logger,&
++                                              cp_logger_get_default_io_unit,&
++                                              cp_logger_type,&
                                                cp_to_string
     USE cp_parser_methods,               ONLY: read_float_object
     USE dft_plus_u,                      ONLY: plus_u_kp_apply,&
-@@ -70,7 +71,8 @@ MODULE post_scf_bandstructure_utils
+@@ -70,7 +72,8 @@ MODULE post_scf_bandstructure_utils
                                                section_vals_get_subs_vals,&
                                                section_vals_type,&
                                                section_vals_val_get
@@ -242,7 +245,15 @@ index f2ed4aa..693c608 100644
                                                dp,&
                                                max_line_length
     USE kpoint_k_r_trafo_simple,         ONLY: fm_gamma_to_kp
-@@ -366,9 +368,9 @@ CONTAINS
+@@ -275,6 +278,7 @@ CONTAINS
+       REAL(KIND=dp), DIMENSION(3)                        :: kpptr
+       REAL(KIND=dp), DIMENSION(3, 3)                     :: cart_hmat
+       TYPE(cell_type), POINTER                           :: cell
++      TYPE(cp_logger_type), POINTER                      :: logger
+       TYPE(section_vals_type), POINTER                   :: dos_pdos_sec, floquet_sec, gw_sec, &
+                                                             kp_bs_sec, ldos_sec, soc_sec
+ 
+@@ -366,9 +370,10 @@ CONTAINS
        CALL section_vals_val_get(floquet_sec, "BROADENING", r_val=bs_env%broadening_floquet)
        CALL section_vals_val_get(floquet_sec, "MEM_FILL_FRACTION", r_val=bs_env%floquet_mem_fill_fraction)
        CALL section_vals_val_get(floquet_sec, "TEMPERATURE", r_val=bs_env%floquet_temperature)
@@ -251,11 +262,12 @@ index f2ed4aa..693c608 100644
 -      CALL section_vals_val_get(floquet_sec, "FLOQUET_BS_FILE_NAME", c_val=bs_env%floquet_bs_file)
 +
 +      ! the names of all result files begin with the project name
-+      bs_env%project_name = cp_logger_get_project_name()
++      logger => cp_get_default_logger()
++      bs_env%project_name = logger%iter_info%project_name
  
        ! read special points for band structure
        ALLOCATE (bs_env%xkp_special(3, bs_env%input_kp_bs_n_sp_pts))
-@@ -1723,9 +1725,7 @@ CONTAINS
+@@ -1723,9 +1728,7 @@ CONTAINS
              CALL SOC_ev(bs_env, ikp, bs_env%eigenval_scf, scf_window, soc_mo, E_min, DOS_scf_SOC, PDOS_scf_SOC, &
                          band_edges_scf_SOC, eigenval_spinor, cfm_mos_ikp, cfm_spinor_wf_ikp)
              eigenval_spinor_all_scf(:, ikp, 1) = eigenval_spinor
@@ -266,7 +278,7 @@ index f2ed4aa..693c608 100644
                 CALL write_SOC_eigenvalues(eigenval_spinor, ikp_for_file, ikp, bs_env, &
                                            file_name='bandstructure_DFT_plus_SOC')
              END IF
-@@ -2003,7 +2003,7 @@ CONTAINS
+@@ -2003,7 +2006,7 @@ CONTAINS
  
        CHARACTER(LEN=18)                                  :: print_format
        CHARACTER(LEN=4)                                   :: print_format_1, print_format_2
@@ -275,7 +287,7 @@ index f2ed4aa..693c608 100644
        INTEGER                                            :: handle, i_E, i_x, i_x_end, i_x_start, &
                                                              i_y, i_y_end, i_y_start, iunit, n_E, &
                                                              n_x, n_y
-@@ -2034,9 +2034,9 @@ CONTAINS
+@@ -2034,9 +2037,9 @@ CONTAINS
                 CALL get_print_format(coord(1), print_format_1)
                 CALL get_print_format(coord(2), print_format_2)
  
@@ -287,7 +299,7 @@ index f2ed4aa..693c608 100644
                    "_at_x_", coord(1)*angstrom, '_A_and_y_', coord(2)*angstrom, '_A'
  
                 CALL open_file(TRIM(fname), unit_number=iunit, file_status="REPLACE", &
-@@ -2735,6 +2735,7 @@ CONTAINS
+@@ -2735,6 +2738,7 @@ CONTAINS
        TYPE(post_scf_bandstructure_type), POINTER         :: bs_env
  
        CHARACTER(LEN=3)                                   :: occ_vir
@@ -295,7 +307,7 @@ index f2ed4aa..693c608 100644
        INTEGER                                            :: i_mo, ikp_for_file, iunit
  
        IF (.NOT. bs_env%para_env%is_source()) RETURN
-@@ -2742,11 +2743,12 @@ CONTAINS
+@@ -2742,11 +2746,12 @@ CONTAINS
  
        ikp_for_file = ikp
        IF (bs_env%nkp_only_bs > 0) ikp_for_file = ikp - bs_env%nkp_only_DOS
@@ -310,7 +322,7 @@ index f2ed4aa..693c608 100644
                          file_action='WRITE', file_position='APPEND')
        END IF
  
-@@ -2773,7 +2775,7 @@ CONTAINS
+@@ -2773,7 +2778,7 @@ CONTAINS
  !> \param ikp ...
  !> \param bs_env ...
  !> \param eigenval_spinor_GW ...
@@ -319,7 +331,7 @@ index f2ed4aa..693c608 100644
  ! **************************************************************************************************
     SUBROUTINE write_SOC_eigenvalues(eigenval_spinor, ikp_for_file, ikp, bs_env, &
                                      eigenval_spinor_GW, file_name)
-@@ -2788,7 +2790,8 @@ CONTAINS
+@@ -2788,7 +2793,8 @@ CONTAINS
  
        CHARACTER(LEN=3)                                   :: occ_vir
        CHARACTER(LEN=40)                                  :: gw_soc_column
@@ -329,7 +341,7 @@ index f2ed4aa..693c608 100644
        INTEGER                                            :: handle, i_mo, iunit, n_occ_spinor
  
        CALL timeset(routineN, handle)
-@@ -2797,6 +2800,7 @@ CONTAINS
+@@ -2797,6 +2803,7 @@ CONTAINS
  
        fname = "bandstructure_SCF_and_G0W0_plus_SOC"
        IF (PRESENT(file_name)) fname = file_name
@@ -337,7 +349,7 @@ index f2ed4aa..693c608 100644
  
        IF (bs_env%para_env%is_source()) THEN
  
-@@ -2978,7 +2982,8 @@ CONTAINS
+@@ -2978,7 +2985,8 @@ CONTAINS
        CHARACTER(LEN=*), PARAMETER                        :: routineN = 'write_dos_pdos'
  
        CHARACTER(LEN=3), DIMENSION(100)                   :: elements
@@ -347,7 +359,7 @@ index f2ed4aa..693c608 100644
        INTEGER                                            :: handle, i_E, i_kind, iatom, iunit, n_A, &
                                                              n_E, nkind
        REAL(KIND=dp)                                      :: energy
-@@ -2986,7 +2991,7 @@ CONTAINS
+@@ -2986,7 +2994,7 @@ CONTAINS
  
        CALL timeset(routineN, handle)
  
@@ -356,7 +368,7 @@ index f2ed4aa..693c608 100644
  
        n_E = SIZE(PDOS, 1)
        nkind = SIZE(PDOS, 2)
-@@ -3442,7 +3447,8 @@ CONTAINS
+@@ -3442,7 +3450,8 @@ CONTAINS
                    ", whereas the "//TRIM(gw_label)//" valence band maximum ("// &
                    TRIM(gw_label)//" HOMO) is "//TRIM(level_gw)//". The SCF and "// &
                    TRIM(gw_label)//" band edges printed below therefore belong to different "// &
@@ -366,7 +378,7 @@ index f2ed4aa..693c608 100644
              CPWARN(TRIM(msg))
  
           END IF
-@@ -3464,7 +3470,8 @@ CONTAINS
+@@ -3464,7 +3473,8 @@ CONTAINS
                    ", whereas the "//TRIM(gw_label)//" conduction band minimum ("// &
                    TRIM(gw_label)//" LUMO) is "//TRIM(level_gw)//". The SCF and "// &
                    TRIM(gw_label)//" band edges printed below therefore belong to different "// &
@@ -376,7 +388,7 @@ index f2ed4aa..693c608 100644
              CPWARN(TRIM(msg))
  
           END IF
-@@ -3631,7 +3638,8 @@ CONTAINS
+@@ -3631,7 +3641,8 @@ CONTAINS
     END FUNCTION gw_flavour_label
  
  ! **************************************************************************************************
@@ -386,7 +398,7 @@ index f2ed4aa..693c608 100644
  !>        W = spinor eigenvectors in the AO basis (rows 1..n_ao: spin up), S = AO overlap,
  !>        O_1 = 1 x S, O_2 = sigma_x x S, O_3 = sigma_y x S, O_4 = sigma_z x S.
  !>        full spin   <S_a>_n   = <n|O_a|n> / <n|O_1|n>                    (units of hbar/2)
-@@ -3665,6 +3673,7 @@ CONTAINS
+@@ -3665,6 +3676,7 @@ CONTAINS
        REAL(KIND=dp), PARAMETER                           :: degen_tol = 1.0E-5_dp
  
        CHARACTER(LEN=3)                                   :: occ_vir
@@ -394,7 +406,7 @@ index f2ed4aa..693c608 100644
        COMPLEX(KIND=dp)                                   :: w_conj, wx, wx_shift
        COMPLEX(KIND=dp), ALLOCATABLE, DIMENSION(:, :)     :: c_full, c_t1, c_t2, d_full, d_proj
        COMPLEX(KIND=dp), DIMENSION(2, 2)                  :: M, U, V
-@@ -3843,11 +3852,12 @@ CONTAINS
+@@ -3843,11 +3855,12 @@ CONTAINS
           END DO
  
           ! 7. write
@@ -409,39 +421,6 @@ index f2ed4aa..693c608 100644
                             file_action="WRITE", file_position="APPEND")
           END IF
           WRITE (iunit, "(A)") " "
-diff --git a/src/common/cp_log_handling.F b/src/common/cp_log_handling.F
-index 3329f29..41a5a4c 100644
---- a/src/common/cp_log_handling.F
-+++ b/src/common/cp_log_handling.F
-@@ -70,7 +70,7 @@ MODULE cp_log_handling
-    !API logger routines
-    PUBLIC :: cp_logger_create, cp_logger_retain, cp_logger_release, &
-              cp_logger_would_log, cp_logger_set, cp_logger_get_default_unit_nr, &
--             cp_logger_get_default_io_unit, cp_logger_get_unit_nr, &
-+             cp_logger_get_default_io_unit, cp_logger_get_project_name, cp_logger_get_unit_nr, &
-              cp_logger_set_log_level, cp_logger_generate_filename, &
-              cp_to_string
- 
-@@ -544,6 +544,19 @@ CONTAINS
-       res = cp_logger_get_default_unit_nr(local_logger, local=.FALSE., skip_not_ionode=.TRUE.)
-    END FUNCTION cp_logger_get_default_io_unit
- 
-+! **************************************************************************************************
-+!> \brief returns the project name of the default logger, the first part of the names of output files
-+!> \return the project name, GLOBAL%PROJECT_NAME of the input
-+! **************************************************************************************************
-+   FUNCTION cp_logger_get_project_name() RESULT(project_name)
-+      CHARACTER(LEN=default_string_length)               :: project_name
-+
-+      TYPE(cp_logger_type), POINTER                      :: logger
-+
-+      logger => cp_get_default_logger()
-+      project_name = logger%iter_info%project_name
-+   END FUNCTION cp_logger_get_project_name
-+
- ! *************************** cp_logger_type settings ***************************
- 
- ! **************************************************************************************************
 diff --git a/src/input_cp2k_print_dft.F b/src/input_cp2k_print_dft.F
 index 558c5c8..b230460 100644
 --- a/src/input_cp2k_print_dft.F
