@@ -1,5 +1,5 @@
 diff --git a/docs/methods/electronic_structure/band/gw.md b/docs/methods/electronic_structure/band/gw.md
-index 9a456ee..568028d 100644
+index 9a456ee..4f2967b 100644
 --- a/docs/methods/electronic_structure/band/gw.md
 +++ b/docs/methods/electronic_structure/band/gw.md
 @@ -434,9 +434,9 @@ By default, CP2K uses a Nevanlinna function for this fit
@@ -24,8 +24,8 @@ index 9a456ee..568028d 100644
 -output file.
 +The *GW* band structure is written to the files `<project>-bandstructure_SCF_and_G0W0` and
 +`<project>-bandstructure_SCF_and_G0W0_plus_SOC`. The direct and indirect band gaps are also listed
-+in the CP2K output file. `<project>` is the project name; another beginning of the file names can be
-+chosen with [FILENAME](#CP2K_INPUT.FORCE_EVAL.PROPERTIES.BANDSTRUCTURE.PRINT.RESULT_FILES.FILENAME).
++in the CP2K output file. `<project>` is the project name
++([PROJECT_NAME](#CP2K_INPUT.GLOBAL.PROJECT_NAME)).
  
  Inputs, outputs and *GW* band structures of 2D materials and 3D crystals with five different basis
  sets are available in the GitHub repository
@@ -58,7 +58,7 @@ index 9a456ee..568028d 100644
    [&COHSEX](#CP2K_INPUT.FORCE_EVAL.PROPERTIES.BANDSTRUCTURE.GW.COHSEX) replaces
    *G*<sub>0</sub>*W*<sub>0</sub> by the static COHSEX approximation, which needs the screened
 diff --git a/src/bandstructure/floquet_utils.F b/src/bandstructure/floquet_utils.F
-index c25dc4b..4faecf3 100644
+index c25dc4b..3564b7f 100644
 --- a/src/bandstructure/floquet_utils.F
 +++ b/src/bandstructure/floquet_utils.F
 @@ -21,7 +21,8 @@ MODULE floquet_utils
@@ -76,19 +76,19 @@ index c25dc4b..4faecf3 100644
              "reduce to the equilibrium bands at zero field and are stored, with their"
           WRITE (unit_nr, '(T2,A)') &
 -            " weights, in FLOQUET_BANDSTRUCTURE.bs"
-+            " weights, in "//TRIM(bs_env%floquet_bs_file)//".bs"
++            " weights, in "//TRIM(bs_env%project_name)//"-FLOQUET_BANDSTRUCTURE.bs"
           WRITE (unit_nr, '(A)') ""
           WRITE (unit_nr, '(T2,A)') &
              "Folding those bands into the first Floquet Brillouin zone, relative to the VBM,"
           WRITE (unit_nr, '(T2,A)') &
 -            "gives the quasi-energies stored in QUASI_ENERGIES.bs"
-+            "gives the quasi-energies stored in "//TRIM(bs_env%floquet_qe_file)//".bs"
++            "gives the quasi-energies stored in "//TRIM(bs_env%project_name)//"-QUASI_ENERGIES.bs"
           WRITE (unit_nr, '(A)') ""
           WRITE (unit_nr, '(T2,A)') &
              "The k-resolved density of states is obtained by computing the trace of"
           WRITE (unit_nr, '(T2,A)') &
 -            "the retarded Green's function and stored in FLOQUET_DOS.out"
-+            "the retarded Green's function and stored in "//TRIM(bs_env%floquet_dos_file)//".out"
++            "the retarded Green's function and stored in "//TRIM(bs_env%project_name)//"-FLOQUET_DOS.out"
           WRITE (unit_nr, '(T2,A)') &
              "DOS(ω,k) = -1/π*Im[Tr_KS(G^R(ω,k))]"
           WRITE (unit_nr, '(A)') ""
@@ -101,8 +101,61 @@ index c25dc4b..4faecf3 100644
        INTEGER                                            :: bunit, handle, i, i_E, ikp_for_file, &
                                                              ispin, n_E, n_mo, n_spin, nkp_only_bs, &
                                                              nkp_start, qunit, wunit
+@@ -786,7 +787,7 @@ CONTAINS
+          ! Each file is opened once (REPLACE) and written for every band-structure k-point and spin.
+ 
+          ! The m=0 band structure
+-         WRITE (fname, "(2A)") TRIM(bs_env%floquet_bs_file), ".bs"
++         fname = TRIM(bs_env%project_name)//"-FLOQUET_BANDSTRUCTURE.bs"
+          CALL open_file(TRIM(fname), unit_number=bunit, file_status="REPLACE", file_action="WRITE")
+          WRITE (bunit, "(A)") "# Floquet m=0 (central-sector) band structure"
+          WRITE (bunit, "(A)") "# (in units of eV, relative to the VBM, not folded)"
+@@ -796,14 +797,14 @@ CONTAINS
+          WRITE (bunit, "(A)") "# MAX_NMO band window closest to the VBM is reported (all bands if 0)."
+ 
+          ! Quasi-energies
+-         WRITE (fname, "(2A)") TRIM(bs_env%floquet_qe_file), ".bs"
++         fname = TRIM(bs_env%project_name)//"-QUASI_ENERGIES.bs"
+          CALL open_file(TRIM(fname), unit_number=qunit, file_status="REPLACE", file_action="WRITE")
+          WRITE (qunit, "(A)") "# Quasi-energies obtained by diagonalising the Floquet Hamiltonian"
+          WRITE (qunit, "(A)") "# (in units of eV, the m=0 bands relative to the VBM, folded to"
+          WRITE (qunit, "(A)") "# the first Floquet Brillouin zone -hbar*Omega/2 < e <= hbar*Omega/2)"
+ 
+          ! DOS
+-         WRITE (fname, "(2A)") TRIM(bs_env%floquet_dos_file), ".out"
++         fname = TRIM(bs_env%project_name)//"-FLOQUET_DOS.out"
+          CALL open_file(TRIM(fname), unit_number=wunit, file_status="REPLACE", file_action="WRITE")
+          WRITE (wunit, "(A)") "# Floquet Density of States: D(ω,k) = -1/π*Im[Tr_KS(G^R(ω,k))]"
+ 
+@@ -811,7 +812,7 @@ CONTAINS
+             xkp(1:3) = bs_env%kpoints_DOS%xkp(1:3, nkp_start + ikp_for_file)
+             DO ispin = 1, n_spin
+ 
+-               ! <floquet_bs_file>.bs the m=0 band structure (absolute energies) and its weights
++               ! <project>-FLOQUET_BANDSTRUCTURE.bs: the m=0 band structure (relative to the VBM) and its weights
+                WRITE (bunit, "(A,I0,T10,A,I0,A,T24,3(1X,F14.8))") &
+                   "#  Spin ", ispin, "  Point ", ikp_for_file, ": ", xkp(1:3)
+                WRITE (bunit, "(A)") "#  KS band       Energy [eV]         m=0 weight"
+@@ -821,7 +822,7 @@ CONTAINS
+                      floquet_env%all_m0_weights(i, ispin, ikp_for_file)
+                END DO
+ 
+-               ! <floquet_qe_file>.bs Quasi-energies (folded to -ħΩ/2 < ε ≤ ħΩ/2)
++               ! <project>-QUASI_ENERGIES.bs: Quasi-energies (folded to -ħΩ/2 < ε ≤ ħΩ/2)
+                WRITE (qunit, "(A,I0,T10,A,I0,A,T24,3(1X,F14.8))") &
+                   "#  Spin ", ispin, "  Point ", ikp_for_file, ": ", xkp(1:3)
+                WRITE (qunit, "(A)") "#  Floquet band  Quasi-energy [eV]"
+@@ -830,7 +831,7 @@ CONTAINS
+                      floquet_env%all_quasi_energies(i, ispin, ikp_for_file)*evolt
+                END DO
+ 
+-               ! <floquet_dos_file>.out the k-resolved DOS A(k,ω), and (if TEMPERATURE > 0) the
++               ! <project>-FLOQUET_DOS.out: the k-resolved DOS A(k,ω), and (if TEMPERATURE > 0) the
+                ! occupied spectral weight f(E)*A(k,ω), f the Fermi-Dirac occupation at the VBM.
+                WRITE (wunit, "(A,I0,T10,A,I0,A,T24,3(1X,F14.8))") &
+                   "#  Spin ", ispin, "  Point ", ikp_for_file, ": ", xkp(1:3)
 diff --git a/src/bandstructure/gw_utils.F b/src/bandstructure/gw_utils.F
-index 7aed76f..d6b1f02 100644
+index 7aed76f..c2cabf5 100644
 --- a/src/bandstructure/gw_utils.F
 +++ b/src/bandstructure/gw_utils.F
 @@ -4590,7 +4590,7 @@ CONTAINS
@@ -110,12 +163,12 @@ index 7aed76f..d6b1f02 100644
           END IF
  
 -         fname = "bandstructure_SCF_and_G0W0"
-+         fname = TRIM(bs_env%result_file_prefix)//"bandstructure_SCF_and_G0W0"
++         fname = TRIM(bs_env%project_name)//"-bandstructure_SCF_and_G0W0"
  
           ! in an evGW0 run the spectrum of every cycle is appended, so only the very first
           ! cycle replaces the file
 diff --git a/src/bandstructure/gw_utils_static_cohsex.F b/src/bandstructure/gw_utils_static_cohsex.F
-index 4c3db50..dc699e8 100644
+index 4c3db50..d221a71 100644
 --- a/src/bandstructure/gw_utils_static_cohsex.F
 +++ b/src/bandstructure/gw_utils_static_cohsex.F
 @@ -50,7 +50,6 @@ MODULE gw_utils_static_cohsex
@@ -140,59 +193,46 @@ index 4c3db50..dc699e8 100644
           END IF
  
 -         fname = "Quasiparticle_energies_singlepole"
-+         fname = TRIM(bs_env%result_file_prefix)//"Quasiparticle_energies_singlepole"
++         fname = TRIM(bs_env%project_name)//"-Quasiparticle_energies_singlepole"
           IF (ikp_for_print == 1 .AND. ispin == 1) THEN
              CALL open_file(TRIM(fname), unit_number=iunit, file_status="REPLACE", file_action="WRITE")
           ELSE
 diff --git a/src/bandstructure/post_scf_bandstructure_types.F b/src/bandstructure/post_scf_bandstructure_types.F
-index 3043f5d..abbcd0d 100644
+index 3043f5d..b7f8754 100644
 --- a/src/bandstructure/post_scf_bandstructure_types.F
 +++ b/src/bandstructure/post_scf_bandstructure_types.F
-@@ -38,7 +38,6 @@ MODULE post_scf_bandstructure_types
-                                               gw_ac_nevanlinna
-    USE integral_library_types,          ONLY: coulomb_operator_type
-    USE kinds,                           ONLY: default_path_length,&
--                                              default_string_length,&
-                                               dp
-    USE kpoint_transform,                ONLY: rskp_prepared_transform_type,&
-                                               rskp_transform_release
-@@ -346,6 +345,8 @@ MODULE post_scf_bandstructure_types
+@@ -346,6 +346,8 @@ MODULE post_scf_bandstructure_types
                                                        Sigma_x_exists = .FALSE., &
                                                        Sigma_c_freq_zero_exists = .FALSE.
        CHARACTER(LEN=default_path_length)           :: prefix = ""
-+      ! beginning of the names of all result files, e.g. "<project>-" of <project>-bandstructure_DFT
-+      CHARACTER(LEN=default_path_length)           :: result_file_prefix = ""
++      ! first part of the names of all result files, e.g. <project_name>-bandstructure_DFT
++      CHARACTER(LEN=default_string_length)         :: project_name = ""
        INTEGER                                      :: unit_nr = -1
  
        ! parameters and data for basis sets
-@@ -404,7 +405,7 @@ MODULE post_scf_bandstructure_types
+@@ -404,9 +406,6 @@ MODULE post_scf_bandstructure_types
                                                        energy_window_floquet = -1.0_dp, &
                                                        floquet_mem_fill_fraction = -1.0_dp, &
                                                        floquet_temperature = -1.0_dp
 -      CHARACTER(LEN=default_string_length)         :: floquet_dos_file = "", &
-+      CHARACTER(LEN=default_path_length)           :: floquet_dos_file = "", &
-                                                       floquet_qe_file = "", &
-                                                       floquet_bs_file = ""
+-                                                      floquet_qe_file = "", &
+-                                                      floquet_bs_file = ""
  
+       ! quantities only needed for small cells and k-point sampling in DFT (tensor_kp)
+       INTEGER                                      :: nkp_scf_desymm = -1, &
 diff --git a/src/bandstructure/post_scf_bandstructure_utils.F b/src/bandstructure/post_scf_bandstructure_utils.F
-index f2ed4aa..c10be6d 100644
+index f2ed4aa..693c608 100644
 --- a/src/bandstructure/post_scf_bandstructure_utils.F
 +++ b/src/bandstructure/post_scf_bandstructure_utils.F
-@@ -57,8 +57,12 @@ MODULE post_scf_bandstructure_utils
-                                               cp_fm_set_all,&
+@@ -58,6 +58,7 @@ MODULE post_scf_bandstructure_utils
                                                cp_fm_to_fm,&
                                                cp_fm_type
--   USE cp_log_handling,                 ONLY: cp_logger_get_default_io_unit,&
-+   USE cp_log_handling,                 ONLY: cp_get_default_logger,&
-+                                              cp_logger_get_default_io_unit,&
-+                                              cp_logger_type,&
+    USE cp_log_handling,                 ONLY: cp_logger_get_default_io_unit,&
++                                              cp_logger_get_project_name,&
                                                cp_to_string
-+   USE cp_output_handling,              ONLY: cp_print_key_generate_filename,&
-+                                              cp_printkey_is_on
     USE cp_parser_methods,               ONLY: read_float_object
     USE dft_plus_u,                      ONLY: plus_u_kp_apply,&
-                                               plus_u_kp_prepare
-@@ -70,7 +74,8 @@ MODULE post_scf_bandstructure_utils
+@@ -70,7 +71,8 @@ MODULE post_scf_bandstructure_utils
                                                section_vals_get_subs_vals,&
                                                section_vals_type,&
                                                section_vals_val_get
@@ -202,30 +242,7 @@ index f2ed4aa..c10be6d 100644
                                                dp,&
                                                max_line_length
     USE kpoint_k_r_trafo_simple,         ONLY: fm_gamma_to_kp
-@@ -265,18 +270,20 @@ CONTAINS
- 
-       CHARACTER(LEN=*), PARAMETER :: routineN = 'read_bandstructure_input_parameters'
- 
-+      CHARACTER(LEN=default_path_length)                 :: filename
-       CHARACTER(LEN=default_string_length)               :: ustr
-       CHARACTER(LEN=default_string_length), &
-          DIMENSION(:), POINTER                           :: string_ptr
-       CHARACTER(LEN=max_line_length)                     :: error_msg
-       INTEGER                                            :: handle, i, ikp, natom
-       INTEGER, DIMENSION(:), POINTER                     :: st_atoms_ptr
--      LOGICAL                                            :: do_evgw0, st_atoms_explicit
-+      LOGICAL                                            :: do_evgw0, name_given, st_atoms_explicit
-       REAL(KIND=dp), DIMENSION(3)                        :: kpptr
-       REAL(KIND=dp), DIMENSION(3, 3)                     :: cart_hmat
-       TYPE(cell_type), POINTER                           :: cell
-+      TYPE(cp_logger_type), POINTER                      :: logger
-       TYPE(section_vals_type), POINTER                   :: dos_pdos_sec, floquet_sec, gw_sec, &
--                                                            kp_bs_sec, ldos_sec, soc_sec
-+                                                            kp_bs_sec, ldos_sec, print_key, soc_sec
- 
-       CALL timeset(routineN, handle)
-       NULLIFY (cell)
-@@ -366,9 +373,36 @@ CONTAINS
+@@ -366,9 +368,9 @@ CONTAINS
        CALL section_vals_val_get(floquet_sec, "BROADENING", r_val=bs_env%broadening_floquet)
        CALL section_vals_val_get(floquet_sec, "MEM_FILL_FRACTION", r_val=bs_env%floquet_mem_fill_fraction)
        CALL section_vals_val_get(floquet_sec, "TEMPERATURE", r_val=bs_env%floquet_temperature)
@@ -233,39 +250,12 @@ index f2ed4aa..c10be6d 100644
 -      CALL section_vals_val_get(floquet_sec, "QUASI_ENERGIES_FILE_NAME", c_val=bs_env%floquet_qe_file)
 -      CALL section_vals_val_get(floquet_sec, "FLOQUET_BS_FILE_NAME", c_val=bs_env%floquet_bs_file)
 +
-+      ! beginning of the names of all result files, by default the project name
-+      logger => cp_get_default_logger()
-+      print_key => section_vals_get_subs_vals(bs_sec, "PRINT%RESULT_FILES")
-+      CALL section_vals_val_get(print_key, "FILENAME", c_val=filename)
-+      IF (filename(1:1) == "=" .OR. filename == "__STD_OUT__") THEN
-+         CALL cp_abort(__LOCATION__, &
-+                       "RESULT_FILES%FILENAME: =name and __STD_OUT__ are not possible "// &
-+                       "because several files are written")
-+      END IF
-+      IF (.NOT. cp_printkey_is_on(logger%iter_info, print_key)) THEN
-+         CPABORT("RESULT_FILES cannot be switched off")
-+      END IF
-+      bs_env%result_file_prefix = cp_print_key_generate_filename(logger, print_key, extension="-", &
-+                                                                 my_local=.FALSE.)
-+      ! a Floquet file whose name is given in the input keeps this name
-+      CALL section_vals_val_get(floquet_sec, "FLOQUET_DOS_FILE_NAME", c_val=bs_env%floquet_dos_file, &
-+                                explicit=name_given)
-+      IF (.NOT. name_given) bs_env%floquet_dos_file = TRIM(bs_env%result_file_prefix)//bs_env%floquet_dos_file
-+      CALL section_vals_val_get(floquet_sec, "QUASI_ENERGIES_FILE_NAME", c_val=bs_env%floquet_qe_file, &
-+                                explicit=name_given)
-+      IF (.NOT. name_given) bs_env%floquet_qe_file = TRIM(bs_env%result_file_prefix)//bs_env%floquet_qe_file
-+      CALL section_vals_val_get(floquet_sec, "FLOQUET_BS_FILE_NAME", c_val=bs_env%floquet_bs_file, &
-+                                explicit=name_given)
-+      IF (.NOT. name_given) bs_env%floquet_bs_file = TRIM(bs_env%result_file_prefix)//bs_env%floquet_bs_file
-+      ! the RI-RS RPA writes no result files
-+      IF (bs_env%unit_nr > 0 .AND. .NOT. bs_env%do_ri_rs_rpa) THEN
-+         WRITE (bs_env%unit_nr, "(T2,2A)") "The names of the result files begin with: ", &
-+            TRIM(bs_env%result_file_prefix)
-+      END IF
++      ! the names of all result files begin with the project name
++      bs_env%project_name = cp_logger_get_project_name()
  
        ! read special points for band structure
        ALLOCATE (bs_env%xkp_special(3, bs_env%input_kp_bs_n_sp_pts))
-@@ -1723,9 +1757,7 @@ CONTAINS
+@@ -1723,9 +1725,7 @@ CONTAINS
              CALL SOC_ev(bs_env, ikp, bs_env%eigenval_scf, scf_window, soc_mo, E_min, DOS_scf_SOC, PDOS_scf_SOC, &
                          band_edges_scf_SOC, eigenval_spinor, cfm_mos_ikp, cfm_spinor_wf_ikp)
              eigenval_spinor_all_scf(:, ikp, 1) = eigenval_spinor
@@ -276,7 +266,7 @@ index f2ed4aa..c10be6d 100644
                 CALL write_SOC_eigenvalues(eigenval_spinor, ikp_for_file, ikp, bs_env, &
                                            file_name='bandstructure_DFT_plus_SOC')
              END IF
-@@ -2003,7 +2035,7 @@ CONTAINS
+@@ -2003,7 +2003,7 @@ CONTAINS
  
        CHARACTER(LEN=18)                                  :: print_format
        CHARACTER(LEN=4)                                   :: print_format_1, print_format_2
@@ -285,7 +275,7 @@ index f2ed4aa..c10be6d 100644
        INTEGER                                            :: handle, i_E, i_x, i_x_end, i_x_start, &
                                                              i_y, i_y_end, i_y_start, iunit, n_E, &
                                                              n_x, n_y
-@@ -2034,9 +2066,9 @@ CONTAINS
+@@ -2034,9 +2034,9 @@ CONTAINS
                 CALL get_print_format(coord(1), print_format_1)
                 CALL get_print_format(coord(2), print_format_2)
  
@@ -293,11 +283,11 @@ index f2ed4aa..c10be6d 100644
 +               print_format = "(4A,"//print_format_1//",A,"//print_format_2//",A)"
  
 -               WRITE (fname, print_format) "LDOS_", scf_gw_soc, &
-+               WRITE (fname, print_format) TRIM(bs_env%result_file_prefix), "LDOS_", scf_gw_soc, &
++               WRITE (fname, print_format) TRIM(bs_env%project_name), "-LDOS_", scf_gw_soc, &
                    "_at_x_", coord(1)*angstrom, '_A_and_y_', coord(2)*angstrom, '_A'
  
                 CALL open_file(TRIM(fname), unit_number=iunit, file_status="REPLACE", &
-@@ -2735,6 +2767,7 @@ CONTAINS
+@@ -2735,6 +2735,7 @@ CONTAINS
        TYPE(post_scf_bandstructure_type), POINTER         :: bs_env
  
        CHARACTER(LEN=3)                                   :: occ_vir
@@ -305,11 +295,11 @@ index f2ed4aa..c10be6d 100644
        INTEGER                                            :: i_mo, ikp_for_file, iunit
  
        IF (.NOT. bs_env%para_env%is_source()) RETURN
-@@ -2742,11 +2775,12 @@ CONTAINS
+@@ -2742,11 +2743,12 @@ CONTAINS
  
        ikp_for_file = ikp
        IF (bs_env%nkp_only_bs > 0) ikp_for_file = ikp - bs_env%nkp_only_DOS
-+      fname = TRIM(bs_env%result_file_prefix)//"bandstructure_DFT"
++      fname = TRIM(bs_env%project_name)//"-bandstructure_DFT"
        IF (ikp_for_file == 1 .AND. ispin == 1) THEN
 -         CALL open_file('bandstructure_DFT', unit_number=iunit, file_status='REPLACE', &
 +         CALL open_file(TRIM(fname), unit_number=iunit, file_status='REPLACE', &
@@ -320,7 +310,16 @@ index f2ed4aa..c10be6d 100644
                          file_action='WRITE', file_position='APPEND')
        END IF
  
-@@ -2788,7 +2822,8 @@ CONTAINS
+@@ -2773,7 +2775,7 @@ CONTAINS
+ !> \param ikp ...
+ !> \param bs_env ...
+ !> \param eigenval_spinor_GW ...
+-!> \param file_name Optional destination for a separate spectrum.
++!> \param file_name name of the file without the project name, by default bandstructure_SCF_and_G0W0_plus_SOC
+ ! **************************************************************************************************
+    SUBROUTINE write_SOC_eigenvalues(eigenval_spinor, ikp_for_file, ikp, bs_env, &
+                                     eigenval_spinor_GW, file_name)
+@@ -2788,7 +2790,8 @@ CONTAINS
  
        CHARACTER(LEN=3)                                   :: occ_vir
        CHARACTER(LEN=40)                                  :: gw_soc_column
@@ -330,15 +329,15 @@ index f2ed4aa..c10be6d 100644
        INTEGER                                            :: handle, i_mo, iunit, n_occ_spinor
  
        CALL timeset(routineN, handle)
-@@ -2797,6 +2832,7 @@ CONTAINS
+@@ -2797,6 +2800,7 @@ CONTAINS
  
        fname = "bandstructure_SCF_and_G0W0_plus_SOC"
        IF (PRESENT(file_name)) fname = file_name
-+      fname = TRIM(bs_env%result_file_prefix)//fname
++      fname = TRIM(bs_env%project_name)//"-"//fname
  
        IF (bs_env%para_env%is_source()) THEN
  
-@@ -2978,7 +3014,8 @@ CONTAINS
+@@ -2978,7 +2982,8 @@ CONTAINS
        CHARACTER(LEN=*), PARAMETER                        :: routineN = 'write_dos_pdos'
  
        CHARACTER(LEN=3), DIMENSION(100)                   :: elements
@@ -348,36 +347,36 @@ index f2ed4aa..c10be6d 100644
        INTEGER                                            :: handle, i_E, i_kind, iatom, iunit, n_A, &
                                                              n_E, nkind
        REAL(KIND=dp)                                      :: energy
-@@ -2986,7 +3023,7 @@ CONTAINS
+@@ -2986,7 +2991,7 @@ CONTAINS
  
        CALL timeset(routineN, handle)
  
 -      WRITE (fname, "(3A)") "DOS_PDOS_", scf_gw_soc, ".out"
-+      fname = TRIM(bs_env%result_file_prefix)//"DOS_PDOS_"//scf_gw_soc//".out"
++      fname = TRIM(bs_env%project_name)//"-DOS_PDOS_"//scf_gw_soc//".out"
  
        n_E = SIZE(PDOS, 1)
        nkind = SIZE(PDOS, 2)
-@@ -3442,7 +3479,8 @@ CONTAINS
+@@ -3442,7 +3447,8 @@ CONTAINS
                    ", whereas the "//TRIM(gw_label)//" valence band maximum ("// &
                    TRIM(gw_label)//" HOMO) is "//TRIM(level_gw)//". The SCF and "// &
                    TRIM(gw_label)//" band edges printed below therefore belong to different "// &
 -                  "orbitals; see the eigenvalues in the file bandstructure_SCF_and_G0W0."
 +                  "orbitals; see the eigenvalues in the file "// &
-+                  TRIM(bs_env%result_file_prefix)//"bandstructure_SCF_and_G0W0."
++                  TRIM(bs_env%project_name)//"-bandstructure_SCF_and_G0W0."
              CPWARN(TRIM(msg))
  
           END IF
-@@ -3464,7 +3502,8 @@ CONTAINS
+@@ -3464,7 +3470,8 @@ CONTAINS
                    ", whereas the "//TRIM(gw_label)//" conduction band minimum ("// &
                    TRIM(gw_label)//" LUMO) is "//TRIM(level_gw)//". The SCF and "// &
                    TRIM(gw_label)//" band edges printed below therefore belong to different "// &
 -                  "orbitals; see the eigenvalues in the file bandstructure_SCF_and_G0W0."
 +                  "orbitals; see the eigenvalues in the file "// &
-+                  TRIM(bs_env%result_file_prefix)//"bandstructure_SCF_and_G0W0."
++                  TRIM(bs_env%project_name)//"-bandstructure_SCF_and_G0W0."
              CPWARN(TRIM(msg))
  
           END IF
-@@ -3631,7 +3670,8 @@ CONTAINS
+@@ -3631,7 +3638,8 @@ CONTAINS
     END FUNCTION gw_flavour_label
  
  ! **************************************************************************************************
@@ -387,7 +386,7 @@ index f2ed4aa..c10be6d 100644
  !>        W = spinor eigenvectors in the AO basis (rows 1..n_ao: spin up), S = AO overlap,
  !>        O_1 = 1 x S, O_2 = sigma_x x S, O_3 = sigma_y x S, O_4 = sigma_z x S.
  !>        full spin   <S_a>_n   = <n|O_a|n> / <n|O_1|n>                    (units of hbar/2)
-@@ -3665,6 +3705,7 @@ CONTAINS
+@@ -3665,6 +3673,7 @@ CONTAINS
        REAL(KIND=dp), PARAMETER                           :: degen_tol = 1.0E-5_dp
  
        CHARACTER(LEN=3)                                   :: occ_vir
@@ -395,11 +394,11 @@ index f2ed4aa..c10be6d 100644
        COMPLEX(KIND=dp)                                   :: w_conj, wx, wx_shift
        COMPLEX(KIND=dp), ALLOCATABLE, DIMENSION(:, :)     :: c_full, c_t1, c_t2, d_full, d_proj
        COMPLEX(KIND=dp), DIMENSION(2, 2)                  :: M, U, V
-@@ -3843,11 +3884,12 @@ CONTAINS
+@@ -3843,11 +3852,12 @@ CONTAINS
           END DO
  
           ! 7. write
-+         fname = TRIM(bs_env%result_file_prefix)//"spin_texture_SOC"
++         fname = TRIM(bs_env%project_name)//"-spin_texture_SOC"
           IF (ikp_for_file == 1) THEN
 -            CALL open_file("spin_texture_SOC", unit_number=iunit, file_status="REPLACE", &
 +            CALL open_file(TRIM(fname), unit_number=iunit, file_status="REPLACE", &
@@ -410,6 +409,39 @@ index f2ed4aa..c10be6d 100644
                             file_action="WRITE", file_position="APPEND")
           END IF
           WRITE (iunit, "(A)") " "
+diff --git a/src/common/cp_log_handling.F b/src/common/cp_log_handling.F
+index 3329f29..41a5a4c 100644
+--- a/src/common/cp_log_handling.F
++++ b/src/common/cp_log_handling.F
+@@ -70,7 +70,7 @@ MODULE cp_log_handling
+    !API logger routines
+    PUBLIC :: cp_logger_create, cp_logger_retain, cp_logger_release, &
+              cp_logger_would_log, cp_logger_set, cp_logger_get_default_unit_nr, &
+-             cp_logger_get_default_io_unit, cp_logger_get_unit_nr, &
++             cp_logger_get_default_io_unit, cp_logger_get_project_name, cp_logger_get_unit_nr, &
+              cp_logger_set_log_level, cp_logger_generate_filename, &
+              cp_to_string
+ 
+@@ -544,6 +544,19 @@ CONTAINS
+       res = cp_logger_get_default_unit_nr(local_logger, local=.FALSE., skip_not_ionode=.TRUE.)
+    END FUNCTION cp_logger_get_default_io_unit
+ 
++! **************************************************************************************************
++!> \brief returns the project name of the default logger, the first part of the names of output files
++!> \return the project name, GLOBAL%PROJECT_NAME of the input
++! **************************************************************************************************
++   FUNCTION cp_logger_get_project_name() RESULT(project_name)
++      CHARACTER(LEN=default_string_length)               :: project_name
++
++      TYPE(cp_logger_type), POINTER                      :: logger
++
++      logger => cp_get_default_logger()
++      project_name = logger%iter_info%project_name
++   END FUNCTION cp_logger_get_project_name
++
+ ! *************************** cp_logger_type settings ***************************
+ 
+ ! **************************************************************************************************
 diff --git a/src/input_cp2k_print_dft.F b/src/input_cp2k_print_dft.F
 index 558c5c8..b230460 100644
 --- a/src/input_cp2k_print_dft.F
@@ -425,46 +457,10 @@ index 558c5c8..b230460 100644
                            type_of_var=char_t, n_var=1)
        CALL section_add_keyword(section, keyword)
 diff --git a/src/input_cp2k_properties_dft.F b/src/input_cp2k_properties_dft.F
-index 322e946..c9dbe2d 100644
+index 322e946..e78606a 100644
 --- a/src/input_cp2k_properties_dft.F
 +++ b/src/input_cp2k_properties_dft.F
-@@ -2424,7 +2424,7 @@ CONTAINS
-       TYPE(section_type), POINTER                        :: section
- 
-       TYPE(keyword_type), POINTER                        :: keyword
--      TYPE(section_type), POINTER                        :: subsection
-+      TYPE(section_type), POINTER                        :: print_key, subsection
- 
-       CPASSERT(.NOT. ASSOCIATED(section))
-       CALL section_create(section, __LOCATION__, name="BANDSTRUCTURE", &
-@@ -2465,6 +2465,26 @@ CONTAINS
-       CALL section_add_subsection(section, subsection)
-       CALL section_release(subsection)
- 
-+      CALL section_create(subsection, __LOCATION__, name="PRINT", &
-+                          description="Names of the files with the results of this section.", &
-+                          n_keywords=0, n_subsections=1, repeats=.FALSE.)
-+      NULLIFY (print_key)
-+      CALL cp_print_key_section_create(print_key, __LOCATION__, "RESULT_FILES", &
-+                                       description="FILENAME sets the beginning of the names of all result "// &
-+                                       "files, such as the band structure and the density of states. By "// &
-+                                       "default, it is the project name: "// &
-+                                       "`<project>-bandstructure_SCF_and_G0W0`. `FILENAME run1` gives "// &
-+                                       "`<project>-run1-bandstructure_SCF_and_G0W0`, and `FILENAME ./run1` "// &
-+                                       "gives `run1-bandstructure_SCF_and_G0W0`. A folder in FILENAME must "// &
-+                                       "exist. A complete file name (`=name`) is not possible because several "// &
-+                                       "files are written. This section only sets the names: the files are "// &
-+                                       "always written, OFF is not possible and EACH has no effect.", &
-+                                       filename="", print_level=silent_print_level, common_iter_levels=3)
-+      CALL section_add_subsection(subsection, print_key)
-+      CALL section_release(print_key)
-+      CALL section_add_subsection(section, subsection)
-+      CALL section_release(subsection)
-+
-    END SUBROUTINE create_bandstructure_section
- 
- ! **************************************************************************************************
-@@ -2592,7 +2612,7 @@ CONTAINS
+@@ -2592,7 +2592,7 @@ CONTAINS
                            description="Method for the analytic continuation of the self-energy Σ(iω) "// &
                            "to real frequencies. NEVANLINNA only uses functions with a positive spectral "// &
                            "function on the real-frequency axis. It comes with an error estimate for the "// &
@@ -473,7 +469,7 @@ index 322e946..c9dbe2d 100644
                            "unstable analytic continuation are marked with *, and GW levels with multiple "// &
                            "solutions of the quasiparticle equation are marked with m. PADE fits a Padé "// &
                            "approximant to Σ(iω) below FREQ_MAX_FIT. GW with k-points at the "// &
-@@ -2627,7 +2647,7 @@ CONTAINS
+@@ -2627,7 +2627,7 @@ CONTAINS
                            "$H^\text{QP}_{mn} = \varepsilon_n^\text{DFT}\delta_{mn} + \Sigma^\text{x}_{mn} - "// &
                            "v^\text{xc}_{mn} + \Sigma^\text{c}_{mn}$ is built in the Kohn-Sham MO basis; its "// &
                            "occupied-virtual blocks are set to zero. The quasiparticle energies are written to "// &
@@ -482,7 +478,7 @@ index 322e946..c9dbe2d 100644
                            "Gamma-point code and, with the RI_RS section, in the RI-RS code for molecules "// &
                            "and for periodic Gamma-only cells (PERIODIC X, Y, Z, XY, XZ, YZ or XYZ, no k-points in "// &
                            "the SCF; Gamma-point W). Static COHSEX is evaluated at the Gamma-point only: "// &
-@@ -2842,7 +2862,7 @@ CONTAINS
+@@ -2842,7 +2842,7 @@ CONTAINS
        CALL keyword_create(keyword, __LOCATION__, name="PRINT_SPIN_TEXTURE", &
                            description="Compute the spin expectation values <S_x>, <S_y>, <S_z> "// &
                            "(units of hbar/2) of the SOC spinor states at every band-structure "// &
@@ -491,34 +487,35 @@ index 322e946..c9dbe2d 100644
                            "SOC_DIAG_OCC/VIRT, only the states inside the SOC window are printed.", &
                            usage="PRINT_SPIN_TEXTURE", &
                            default_l_val=.FALSE., lone_keyword_l_val=.TRUE.)
-@@ -3200,14 +3220,16 @@ CONTAINS
+@@ -3199,28 +3199,6 @@ CONTAINS
+       CALL section_add_keyword(section, keyword)
        CALL keyword_release(keyword)
  
-       CALL keyword_create(keyword, __LOCATION__, name="FLOQUET_DOS_FILE_NAME", &
+-      CALL keyword_create(keyword, __LOCATION__, name="FLOQUET_DOS_FILE_NAME", &
 -                          description="File name used for the Floquet spectral function.", &
-+                          description="File name used for the Floquet spectral function. "// &
-+                          "By default, the name begins as set in PRINT%RESULT_FILES.", &
-                           usage="FLOQUET_DOS_FILE_NAME FLOQUET_DOS", &
-                           default_lc_val="FLOQUET_DOS")
-       CALL section_add_keyword(section, keyword)
-       CALL keyword_release(keyword)
- 
-       CALL keyword_create(keyword, __LOCATION__, name="QUASI_ENERGIES_FILE_NAME", &
+-                          usage="FLOQUET_DOS_FILE_NAME FLOQUET_DOS", &
+-                          default_lc_val="FLOQUET_DOS")
+-      CALL section_add_keyword(section, keyword)
+-      CALL keyword_release(keyword)
+-
+-      CALL keyword_create(keyword, __LOCATION__, name="QUASI_ENERGIES_FILE_NAME", &
 -                          description="File name used for the Floquet quasi-energies.", &
-+                          description="File name used for the Floquet quasi-energies. "// &
-+                          "By default, the name begins as set in PRINT%RESULT_FILES.", &
-                           usage="QUASI_ENERGIES_FILE_NAME QUASI_ENERGIES", &
-                           default_lc_val="QUASI_ENERGIES")
-       CALL section_add_keyword(section, keyword)
-@@ -3215,7 +3237,7 @@ CONTAINS
- 
-       CALL keyword_create(keyword, __LOCATION__, name="FLOQUET_BS_FILE_NAME", &
-                           description="File name used for the Floquet m=0 (central-sector) "// &
+-                          usage="QUASI_ENERGIES_FILE_NAME QUASI_ENERGIES", &
+-                          default_lc_val="QUASI_ENERGIES")
+-      CALL section_add_keyword(section, keyword)
+-      CALL keyword_release(keyword)
+-
+-      CALL keyword_create(keyword, __LOCATION__, name="FLOQUET_BS_FILE_NAME", &
+-                          description="File name used for the Floquet m=0 (central-sector) "// &
 -                          "band structure.", &
-+                          "band structure. By default, the name begins as set in PRINT%RESULT_FILES.", &
-                           usage="FLOQUET_BS_FILE_NAME FLOQUET_BANDSTRUCTURE", &
-                           default_lc_val="FLOQUET_BANDSTRUCTURE")
-       CALL section_add_keyword(section, keyword)
+-                          usage="FLOQUET_BS_FILE_NAME FLOQUET_BANDSTRUCTURE", &
+-                          default_lc_val="FLOQUET_BANDSTRUCTURE")
+-      CALL section_add_keyword(section, keyword)
+-      CALL keyword_release(keyword)
+-
+       CALL keyword_create(keyword, __LOCATION__, name="MEM_FILL_FRACTION", &
+                           description="Fraction of the computation memory that may be filled "// &
+                           "by Floquet Hamiltonian matrices. Reduce if process gets OOMP killed.", &
 diff --git a/tests/QS/regtest-floquet/TEST_FILES.toml b/tests/QS/regtest-floquet/TEST_FILES.toml
 index 2c42ba4..c20f50d 100644
 --- a/tests/QS/regtest-floquet/TEST_FILES.toml
@@ -537,50 +534,3 @@ index 2c42ba4..c20f50d 100644
 +  {matcher = "Floquet_OCC", file = "Floquet_KP-FLOQUET_DOS.out", tol = 1e-8, ref = 0.2840}
  ]
  #EOF
-diff --git a/tests/QS/regtest-gw-realspace-kp/26_RIRS_G0W0_PBE_periodic_H2Se_SOC.inp b/tests/QS/regtest-gw-realspace-kp/26_RIRS_G0W0_PBE_periodic_H2Se_SOC.inp
-index 0ae27e1..d067ebb 100644
---- a/tests/QS/regtest-gw-realspace-kp/26_RIRS_G0W0_PBE_periodic_H2Se_SOC.inp
-+++ b/tests/QS/regtest-gw-realspace-kp/26_RIRS_G0W0_PBE_periodic_H2Se_SOC.inp
-@@ -54,6 +54,11 @@
-           &END GRID_OPTIMIZATION
-         &END RI_RS
-       &END GW
-+      &PRINT
-+        &RESULT_FILES
-+          FILENAME ./H2Se
-+        &END RESULT_FILES
-+      &END PRINT
-       &SOC
-       &END SOC
-     &END BANDSTRUCTURE
-diff --git a/tests/QS/regtest-gw-realspace-kp/TEST_FILES.toml b/tests/QS/regtest-gw-realspace-kp/TEST_FILES.toml
-index 09657d2..f482de0 100644
---- a/tests/QS/regtest-gw-realspace-kp/TEST_FILES.toml
-+++ b/tests/QS/regtest-gw-realspace-kp/TEST_FILES.toml
-@@ -102,7 +102,8 @@
- "26_RIRS_G0W0_PBE_periodic_H2Se_SOC.inp" = [
-   {matcher = "E_SCF_SOC_gap", tol = 5e-04, ref = 8.982},
-   {matcher = "E_G0W0_direct_gap", tol = 5e-04, ref = 14.481},
--  {matcher = "E_G0W0_SOC_gap", tol = 5e-04, ref = 14.461}
-+  {matcher = "E_G0W0_SOC_gap", tol = 5e-04, ref = 14.461},
-+  {matcher = "G0W0_SOC_band_8", file = "H2Se-bandstructure_SCF_and_G0W0_plus_SOC", tol = 5e-03, ref = -4.608}
- ]
- # 2D mesh of one point: V(q = 0) of the slab with all its eigenvalues, Γ-point model without neighbours
- "27_RIRS_G0W0_PBE_2D_AUTO_RI_H2_k1.inp"  = [
-diff --git a/tests/matchers.toml b/tests/matchers.toml
-index 98472dc..4846225 100644
---- a/tests/matchers.toml
-+++ b/tests/matchers.toml
-@@ -1213,6 +1213,12 @@ class   = 'GenericMatcher'
- pattern = 'G0W0 direct band gap'
- column  = 6
- 
-+# G0W0+SOC energy of the spinor band 8 at the last k-point, from the file with the band structure
-+[G0W0_SOC_band_8]
-+class   = 'GenericMatcher'
-+pattern = '       8 (occ)'
-+column  = 5
-+
- [E_G0W0_indirect_gap]
- class   = 'GenericMatcher'
- pattern = 'G0W0 indirect band gap'

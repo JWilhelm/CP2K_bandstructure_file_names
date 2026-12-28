@@ -18,26 +18,26 @@
  DBCSR| Split modifier for TAS multiplication algorithm                  1.0E+00 (U)
 
 
-  **** **** ******  **  PROGRAM STARTED AT               2026-12-27 22:25:22.448
- ***** ** ***  *** **   PROGRAM STARTED ON                              node
- **    ****   ******    PROGRAM STARTED BY                              user
- ***** **    ** ** **   PROGRAM PROCESS ID                               3417928
-  **** **  *******  **  PROGRAM STARTED IN /scratch/project/user_Jan
-                                           /92_issue7502_file_names/mos2/after
+  **** **** ******  **  PROGRAM STARTED AT               2026-12-28 01:26:07.135
+ ***** ** ***  *** **   PROGRAM STARTED ON                              n2login3
+ **    ****   ******    PROGRAM STARTED BY                              eprop2d1
+ ***** **    ** ** **   PROGRAM PROCESS ID                                591510
+  **** **  *******  **  PROGRAM STARTED IN /scratch/hpc-prf-dyncrys/eprop2d1_Jan
+                                           /92_issue7502_file_names/mos2/v2
 
  CP2K| version string:                 CP2K version 2026.2 (Development Version)
- CP2K| source code revision number:                                      19fea69
+ CP2K| source code revision number:                                      ba79e2b
  CP2K| cp2kflags: omp libint fftw3 libxc libxc_gpu parallel scalapack spglib ope
  CP2K|            nblas libwignernj
  CP2K| is freely available from                            https://www.cp2k.org/
- CP2K| Program compiled at                                   2026-12-27 22:24:34
+ CP2K| Program compiled at                                   2026-12-28 01:16:48
  CP2K| Program compiled on                                                      
  CP2K| Program compiled with                                  GCC version 14.3.0
  CP2K| Program compiled for                                               x86_64
- CP2K| Program compiled in                       /build_after
- CP2K| Program executable     /scratch/project/user_Jan/92_issue7502
- CP2K|                        _file_names/runtime_i7502_after/cp2k.psmp
- CP2K| Data directory path    /scratch/project/user_Jan/92_issue7502
+ CP2K| Program compiled in                          /tmp/eprop2d1_build_i7502_v2
+ CP2K| Program executable     /scratch/hpc-prf-dyncrys/eprop2d1_Jan/92_issue7502
+ CP2K|                        _file_names/runtime_i7502_v2/cp2k.psmp
+ CP2K| Data directory path    /scratch/hpc-prf-dyncrys/eprop2d1_Jan/92_issue7502
  CP2K|                        _file_names/cp2k/data
  CP2K| Input file name                                            MoS2_12x12.inp
 
@@ -69,13 +69,13 @@
 
  MEMORY| system memory details [Kb]
  MEMORY|                        rank 0           min           max       average
- MEMORY| MemTotal            527666104     527666104     527666104     527666104
- MEMORY| MemFree             430331804     430331804     430333064     430332497
- MEMORY| Buffers               1250068       1250068       1250068       1250068
- MEMORY| Cached               27728168      27728168      27728168      27728168
- MEMORY| Slab                 27883064      27883064      27883064      27883064
- MEMORY| SReclaimable         13043224      13043224      13043224      13043224
- MEMORY| MemLikelyFree       461124128     461124128     461124884     461124695
+ MEMORY| MemTotal            527664580     527664580     527664580     527664580
+ MEMORY| MemFree             396485860     396485860     396485860     396485860
+ MEMORY| Buffers                669460        669460        669460        669460
+ MEMORY| Cached               50038596      50038596      50038596      50038596
+ MEMORY| Slab                 13633892      13633892      13633892      13633892
+ MEMORY| SReclaimable          7298904       7298904       7298904       7298904
+ MEMORY| MemLikelyFree       447368644     447368644     447368644     447368644
 
  GLOBAL| FFT backend in use                                                 FFTW
  GLOBAL| FFTW guru interface                                                   T
@@ -153,25 +153,25 @@
   Step     Update method      Time    Convergence         Total energy    Change
   ------------------------------------------------------------------------------
   POISSON| Poisson solver converged in 1 iteration. 
-     1 NoMix/Diag. 0.20E+00    0.2     0.86618937       -89.0754254118 -8.91E+01
+     1 NoMix/Diag. 0.20E+00    0.3     0.86618937       -89.0754254118 -8.91E+01
   POISSON| Poisson solver converged in 1 iteration. 
-     2 Broy./Diag. 0.20E+00    0.2     0.17305229       -90.4197032118 -1.34E+00
+     2 Broy./Diag. 0.20E+00    0.3     0.17305229       -90.4197032118 -1.34E+00
   POISSON| Poisson solver converged in 1 iteration. 
-     3 Broy./Diag. 0.20E+00    0.2     0.07328541       -89.3136383357  1.11E+00
+     3 Broy./Diag. 0.20E+00    0.3     0.07328541       -89.3136383357  1.11E+00
   POISSON| Poisson solver converged in 1 iteration. 
-     4 Broy./Diag. 0.20E+00    0.2     0.03811781       -88.7720552018  5.42E-01
+     4 Broy./Diag. 0.20E+00    0.3     0.03811781       -88.7720552018  5.42E-01
   POISSON| Poisson solver converged in 1 iteration. 
      5 Broy./Diag. 0.20E+00    0.3     0.02328766       -88.8377958495 -6.57E-02
   POISSON| Poisson solver converged in 1 iteration. 
-     6 Broy./Diag. 0.20E+00    0.2     0.00957347       -88.7012006376  1.37E-01
+     6 Broy./Diag. 0.20E+00    0.3     0.00957347       -88.7012006376  1.37E-01
   POISSON| Poisson solver converged in 1 iteration. 
-     7 Broy./Diag. 0.20E+00    0.2     0.00342330       -88.7646116483 -6.34E-02
+     7 Broy./Diag. 0.20E+00    0.3     0.00342330       -88.7646116483 -6.34E-02
   POISSON| Poisson solver converged in 1 iteration. 
      8 Broy./Diag. 0.20E+00    0.3     0.00023310       -88.7470878132  1.75E-02
   POISSON| Poisson solver converged in 1 iteration. 
-     9 Broy./Diag. 0.20E+00    0.2     0.00056354       -88.7517761330 -4.69E-03
+     9 Broy./Diag. 0.20E+00    0.3     0.00056354       -88.7517761330 -4.69E-03
   POISSON| Poisson solver converged in 1 iteration. 
-    10 Broy./Diag. 0.20E+00    0.2     0.00003996       -88.7533510965 -1.57E-03
+    10 Broy./Diag. 0.20E+00    0.3     0.00003996       -88.7533510965 -1.57E-03
   POISSON| Poisson solver converged in 1 iteration. 
     11 Broy./Diag. 0.20E+00    0.2     0.00011739       -88.7527454972  6.06E-04
   POISSON| Poisson solver converged in 1 iteration. 
@@ -211,7 +211,7 @@
   POISSON| Poisson solver converged in 1 iteration. 
     29 Broy./Diag. 0.20E+00    0.2     0.00000044       -88.7534847954  1.52E-06
   POISSON| Poisson solver converged in 1 iteration. 
-    30 Broy./Diag. 0.20E+00    0.3     0.00000013       -88.7534831699  1.63E-06
+    30 Broy./Diag. 0.20E+00    0.2     0.00000013       -88.7534831699  1.63E-06
   POISSON| Poisson solver converged in 1 iteration. 
     31 Broy./Diag. 0.20E+00    0.2     0.00000029       -88.7534845038 -1.33E-06
   POISSON| Poisson solver converged in 1 iteration. 
@@ -227,11 +227,11 @@
 
   Overlap energy of the core charge distribution:               0.00000000000496
   Self energy of the core charge distribution:               -176.94184945816679
-  Core Hamiltonian energy:                                     39.93391800953376
-  Hartree energy:                                              60.71652808569890
-  Exchange-correlation energy:                                -12.46208271666887
+  Core Hamiltonian energy:                                     39.93391800953323
+  Hartree energy:                                              60.71652808569910
+  Exchange-correlation energy:                                -12.46208271666900
 
-  Total energy:                                               -88.75348607959803
+  Total energy:                                               -88.75348607959849
   
  -------------------------------------------------------------------------------
  -                                                                             -
@@ -239,7 +239,6 @@
  -                                                                             -
  -------------------------------------------------------------------------------
   
- The names of the result files begin with: MoS2_12x12-
  Number of occupied molecular orbitals (MOs) = Number of occupied bands       13
  Number of unoccupied (= virtual) MOs = Number of unoccupied bands            39
  Number of Gaussian basis functions for MOs                                   52
@@ -263,7 +262,7 @@
  SCF+SOC indirect band gap (eV):                                           1.695
  SCF+SOC direct band gap (eV):                                             1.695
 
- ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -88.753486079598034
+ ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -88.753486079598488
 
  -------------------------------------------------------------------------------
  -                                                                             -
@@ -310,42 +309,42 @@
  -------------------------------------------------------------------------------
  ROUTINE                          CALLS           SELF TIME          TOTAL TIME
                                           AVERAGE   MAXIMUM   AVERAGE   MAXIMUM
- library                           2458     0.000     0.000     1.146     1.244
- 2d_local                          1221     0.002     0.002     0.921     0.985
- 2d_l_bw_o_243_40_10                640     0.628     0.667     0.628     0.667
- 2d_l_fw_o_243_40_10                386     0.270     0.294     0.270     0.294
- 1d_local                          1221     0.002     0.002     0.219     0.252
- 1d_l_bw_o_40_2430                  640     0.116     0.132     0.116     0.132
- 1d_l_fw_o_40_2430                  386     0.096     0.114     0.096     0.114
- 2d_l_bw_o_144_24_6                  32     0.010     0.012     0.010     0.012
- register_2d_local                    8     0.000     0.000     0.006     0.006
+ library                           2458     0.000     0.000     1.133     1.286
+ 2d_local                          1221     0.003     0.004     0.917     1.049
+ 2d_l_bw_o_243_40_10                640     0.629     0.713     0.629     0.713
+ 2d_l_fw_o_243_40_10                386     0.263     0.308     0.263     0.308
+ 1d_local                          1221     0.003     0.004     0.208     0.229
+ 1d_l_bw_o_40_2430                  640     0.113     0.123     0.113     0.123
+ 1d_l_fw_o_40_2430                  386     0.088     0.098     0.088     0.098
+ 2d_l_bw_o_144_24_6                  32     0.011     0.012     0.011     0.012
+ register_2d_local                    8     0.000     0.000     0.007     0.008
  2d_l_fw_o_144_24_6                  33     0.005     0.006     0.005     0.006
  2d_l_bw_o_81_15_4                   32     0.003     0.004     0.003     0.004
- 1d_l_bw_o_24_865                    32     0.001     0.002     0.001     0.002
+ 1d_l_bw_o_24_865                    32     0.000     0.002     0.000     0.002
  1d_l_fw_o_24_865                    33     0.000     0.002     0.000     0.002
- 2d_l_bw_o_48_8_2                    32     0.001     0.001     0.001     0.001
- register_2d_l_fw_o_48_8_2            1     0.001     0.001     0.001     0.001
- 2d_l_fw_o_81_15_4                   33     0.001     0.001     0.001     0.001
- register_2d_l_bw_o_48_8_2            1     0.001     0.001     0.001     0.001
+ register_2d_l_fw_o_48_8_2            1     0.001     0.002     0.001     0.002
  register_2d_l_fw_o_144_24_6          1     0.001     0.001     0.001     0.001
+ register_2d_l_bw_o_48_8_2            1     0.001     0.001     0.001     0.001
+ 2d_l_fw_o_81_15_4                   33     0.001     0.001     0.001     0.001
+ 2d_l_bw_o_48_8_2                    32     0.001     0.001     0.001     0.001
  register_2d_l_fw_o_243_40_10         1     0.001     0.001     0.001     0.001
+ register_2d_l_bw_o_144_24_6          1     0.001     0.001     0.001     0.001
  register_2d_l_bw_o_243_40_10         1     0.001     0.001     0.001     0.001
  register_1d_local                    8     0.000     0.000     0.001     0.001
- register_2d_l_bw_o_144_24_6          1     0.001     0.001     0.001     0.001
- 1d_l_fw_o_15_315                    33     0.000     0.001     0.000     0.001
+ register_2d_l_fw_o_81_15_4           1     0.000     0.001     0.000     0.001
  1d_l_bw_o_15_315                    32     0.000     0.000     0.000     0.000
+ 1d_l_fw_o_15_315                    33     0.000     0.000     0.000     0.000
  2d_l_fw_o_48_8_2                    33     0.000     0.000     0.000     0.000
- register_2d_l_fw_o_81_15_4           1     0.000     0.000     0.000     0.000
  register_2d_l_bw_o_81_15_4           1     0.000     0.000     0.000     0.000
  register_1d_l_fw_o_24_865            1     0.000     0.000     0.000     0.000
- register_1d_l_bw_o_24_865            1     0.000     0.000     0.000     0.000
  1d_l_bw_o_8_97                      32     0.000     0.000     0.000     0.000
  1d_l_fw_o_8_97                      33     0.000     0.000     0.000     0.000
+ register_1d_l_bw_o_24_865            1     0.000     0.000     0.000     0.000
  register_1d_l_fw_o_40_2430           1     0.000     0.000     0.000     0.000
  register_1d_l_bw_o_40_2430           1     0.000     0.000     0.000     0.000
  register_1d_l_bw_o_8_97              1     0.000     0.000     0.000     0.000
- register_1d_l_fw_o_8_97              1     0.000     0.000     0.000     0.000
  register_1d_l_fw_o_15_315            1     0.000     0.000     0.000     0.000
+ register_1d_l_fw_o_8_97              1     0.000     0.000     0.000     0.000
  register_1d_l_bw_o_15_315            1     0.000     0.000     0.000     0.000
  -------------------------------------------------------------------------------
 
@@ -358,7 +357,7 @@
  Host                                                  6           4           5
  -------------------------------------------------------------------------------
 
- MEMORY| Estimated peak process memory [MiB]                                 505
+ MEMORY| Estimated peak process memory [MiB]                                 504
 
  -------------------------------------------------------------------------------
  -                                                                             -
@@ -487,58 +486,61 @@
  -------------------------------------------------------------------------------
  SUBROUTINE                       CALLS  ASD         SELF TIME        TOTAL TIME
                                 MAXIMUM       AVERAGE  MAXIMUM  AVERAGE  MAXIMUM
- CP2K                                 1  1.0    0.006    0.008    8.387    8.387
- qs_energies                          1  2.0    0.001    0.001    8.225    8.231
- scf_env_do_scf                       1  3.0    0.000    0.000    7.070    7.070
- scf_env_do_scf_inner_loop           32  4.0    0.004    0.005    7.069    7.070
- qs_ks_update_qs_env                 32  5.0    0.000    0.000    4.962    4.970
- rebuild_ks_matrix                   32  6.0    0.000    0.000    4.921    4.929
- qs_ks_build_kohn_sham_matrix        32  7.0    0.011    0.012    4.921    4.929
- fft_wrap_pw1pw2                   1221 10.8    0.008    0.010    3.552    3.602
- fft_wrap_pw1pw2_200               1026 12.1    0.103    0.110    3.445    3.490
- fft3d_ps                          1221 12.8    1.714    1.873    3.130    3.228
- pw_poisson_solve                    32  8.0    0.000    0.001    2.347    2.350
- implicit_poisson_solver_period      32  9.0    0.009    0.010    2.125    2.131
- qs_rho_update_rho_low               33  5.0    0.000    0.000    1.498    1.502
- calculate_rho_elec                  33  6.0    0.013    0.013    1.498    1.501
- sum_up_and_integrate                32  8.0    0.001    0.001    1.329    1.336
- integrate_v_rspace                  32  9.0    0.001    0.001    1.323    1.331
- derive_fft                          96 11.3    0.001    0.001    1.301    1.303
- mp_alltoall_z22v                  1221 14.8    0.922    1.104    0.922    1.104
- qs_vxc_create                       32  8.0    0.001    0.001    1.082    1.087
- xc_vxc_pw_create                    32  9.0    0.018    0.019    1.082    1.086
- grid_collocate_task_list            33  7.0    1.049    1.080    1.049    1.080
- qs_energies_properties               1  3.0    0.000    0.000    1.005    1.011
- post_scf_bandstructure               1  4.0    0.000    0.000    1.005    1.011
- x_to_yz                            736 14.0    0.336    0.396    0.857    0.992
- grid_integrate_task_list            32 10.0    0.974    0.989    0.974    0.989
- apply_P_operator                    64 10.5    0.036    0.040    0.890    0.894
- eval_bandstructure_properties        1  5.0    0.001    0.001    0.808    0.815
- apply_poisson_operator_fft          32 10.0    0.000    0.000    0.673    0.674
- SOC_ev                             205  6.0    0.001    0.001    0.663    0.665
- cp_cfm_heevd                       205  7.0    0.000    0.000    0.643    0.645
- cp_cfm_heevd_base                  205  8.0    0.643    0.644    0.643    0.644
- yz_to_x                            485 13.4    0.144    0.155    0.546    0.622
- xc_rho_set_and_dset_create          32 10.0    0.053    0.063    0.538    0.541
- xc_pw_divergence                    32 10.0    0.019    0.025    0.512    0.515
- ps_implicit_compute_veps            32 10.0    0.019    0.024    0.467    0.472
- density_rs2pw                       33  7.0    0.001    0.001    0.420    0.466
- apply_inv_laplace_operator_fft      64 10.5    0.017    0.021    0.451    0.457
- potential_pw2rs                     32 10.0    0.002    0.002    0.329    0.332
- qs_scf_new_mos_kp                   32  5.0    0.001    0.001    0.308    0.318
- do_general_diag_kp                  32  6.0    0.013    0.016    0.307    0.317
- ps_implicit_compute_error_fft       32 10.0    0.031    0.033    0.281    0.285
- apply_laplace_operator_fft          32 11.0    0.016    0.017    0.230    0.232
- gspace_mixing                       31  5.0    0.012    0.012    0.201    0.201
- transfer_rs2pw                     133  8.0    0.001    0.001    0.169    0.189
+ CP2K                                 1  1.0    0.013    0.018    9.711    9.711
+ qs_energies                          1  2.0    0.001    0.001    9.503    9.514
+ scf_env_do_scf                       1  3.0    0.000    0.000    7.739    7.739
+ scf_env_do_scf_inner_loop           32  4.0    0.005    0.006    7.739    7.739
+ qs_ks_update_qs_env                 32  5.0    0.000    0.001    5.392    5.416
+ rebuild_ks_matrix                   32  6.0    0.000    0.000    5.346    5.371
+ qs_ks_build_kohn_sham_matrix        32  7.0    0.012    0.013    5.345    5.371
+ fft_wrap_pw1pw2                   1221 10.8    0.016    0.020    3.911    3.961
+ fft_wrap_pw1pw2_200               1026 12.1    0.105    0.113    3.774    3.823
+ fft3d_ps                          1221 12.8    1.744    1.903    3.484    3.571
+ pw_poisson_solve                    32  8.0    0.001    0.001    2.593    2.596
+ implicit_poisson_solver_period      32  9.0    0.011    0.015    2.350    2.361
+ qs_rho_update_rho_low               33  5.0    0.000    0.000    1.658    1.660
+ calculate_rho_elec                  33  6.0    0.013    0.013    1.658    1.660
+ mp_alltoall_z22v                  1221 14.8    1.322    1.659    1.322    1.659
+ qs_energies_properties               1  3.0    0.000    0.000    1.553    1.564
+ post_scf_bandstructure               1  4.0    0.000    0.000    1.553    1.564
+ derive_fft                          96 11.3    0.002    0.002    1.447    1.459
+ sum_up_and_integrate                32  8.0    0.001    0.001    1.426    1.451
+ integrate_v_rspace                  32  9.0    0.001    0.002    1.419    1.445
+ eval_bandstructure_properties        1  5.0    0.003    0.003    1.313    1.323
+ grid_collocate_task_list            33  7.0    1.114    1.166    1.114    1.166
+ qs_vxc_create                       32  8.0    0.001    0.001    1.153    1.160
+ xc_vxc_pw_create                    32  9.0    0.019    0.021    1.152    1.160
+ x_to_yz                            736 14.0    0.280    0.324    1.031    1.132
+ grid_integrate_task_list            32 10.0    1.029    1.061    1.029    1.061
+ SOC_ev                             205  6.0    0.003    0.003    1.045    1.050
+ cp_cfm_heevd                       205  7.0    0.001    0.001    1.020    1.022
+ cp_cfm_heevd_base                  205  8.0    1.020    1.021    1.020    1.021
+ apply_P_operator                    64 10.5    0.040    0.057    1.008    1.019
+ yz_to_x                            485 13.4    0.116    0.135    0.688    0.835
+ apply_poisson_operator_fft          32 10.0    0.000    0.000    0.793    0.795
+ xc_rho_set_and_dset_create          32 10.0    0.053    0.066    0.574    0.587
+ density_rs2pw                       33  7.0    0.001    0.002    0.507    0.552
+ xc_pw_divergence                    32 10.0    0.021    0.029    0.541    0.549
+ ps_implicit_compute_veps            32 10.0    0.019    0.029    0.499    0.511
+ apply_inv_laplace_operator_fft      64 10.5    0.020    0.025    0.484    0.489
+ qs_scf_new_mos_kp                   32  5.0    0.001    0.002    0.373    0.393
+ do_general_diag_kp                  32  6.0    0.022    0.025    0.372    0.392
+ potential_pw2rs                     32 10.0    0.002    0.002    0.357    0.358
+ ps_implicit_compute_error_fft       32 10.0    0.031    0.034    0.293    0.303
+ apply_laplace_operator_fft          32 11.0    0.018    0.020    0.267    0.273
+ transfer_rs2pw                     133  8.0    0.002    0.002    0.233    0.265
+ gspace_mixing                       31  5.0    0.012    0.012    0.245    0.245
+ project_soc                        205  6.0    0.050    0.076    0.205    0.224
+ transfer_rs2pw_200                  34  8.9    0.049    0.060    0.190    0.221
+ mp_sendrecv_dv                     399 10.0    0.167    0.208    0.167    0.208
  -------------------------------------------------------------------------------
 
  The number of warnings for this run is : 0
  
  -------------------------------------------------------------------------------
-  **** **** ******  **  PROGRAM ENDED AT                 2026-12-27 22:25:33.332
- ***** ** ***  *** **   PROGRAM RAN ON                                  node
- **    ****   ******    PROGRAM RAN BY                                  user
- ***** **    ** ** **   PROGRAM PROCESS ID                               3417928
-  **** **  *******  **  PROGRAM STOPPED IN /scratch/project/user_Jan
-                                           /92_issue7502_file_names/mos2/after
+  **** **** ******  **  PROGRAM ENDED AT                 2026-12-28 01:26:19.004
+ ***** ** ***  *** **   PROGRAM RAN ON                                  n2login3
+ **    ****   ******    PROGRAM RAN BY                                  eprop2d1
+ ***** **    ** ** **   PROGRAM PROCESS ID                                591510
+  **** **  *******  **  PROGRAM STOPPED IN /scratch/hpc-prf-dyncrys/eprop2d1_Jan
+                                           /92_issue7502_file_names/mos2/v2

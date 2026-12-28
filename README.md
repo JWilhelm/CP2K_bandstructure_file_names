@@ -11,15 +11,11 @@ DFT (PBE) with spin-orbit coupling, k-point meshes 6×6 and 12×12, project name
 
 The files `*.err` contain the wall time (4 MPI ranks with 4 threads each). The restart files are left out.
 
-## Choice of the names
+## Floquet files
 
-`Floquet_file_names` contains one calculation for each way to set the names (input `Floquet_KP.inp` of the CP2K regression tests):
+Input `Floquet_KP.inp` of the CP2K regression tests.
 
-- `FILENAME_run1`: `FILENAME run1` gives `Floquet_KP-run1-...`
-- `FILENAME_with_folder_run1`: `FILENAME ./run1` gives `run1-...`
-- `FILENAME_sub`: `FILENAME sub/` gives `sub/Floquet_KP-...`
-- `FILENAME_equal_sign_stops`: `FILENAME =x` stops with an error message, because one name is not enough for several files
-- `RESULT_FILES_OFF_stops`: `RESULT_FILES OFF` stops with an error message, because the files are always written
-- `Floquet_name_given_in_the_input`: `FLOQUET_DOS_FILE_NAME MY_DOS` keeps this name
+- `Floquet/with_the_pull_request`: the names of the three Floquet files begin with the project name.
+- `Floquet/removed_keyword_stops`: the keyword `FLOQUET_DOS_FILE_NAME` is removed, so an input that contains it stops with an error message.
 
 `change_of_the_code.diff` is the change of the CP2K source code.
